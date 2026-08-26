@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NBCU Billing · Duration Reconciler</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
   <header class="topbar">
     <div class="tb-brand">
       <div class="brandmark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg viewBox="0 0 64 64" width="20" height="20"><rect x="13" y="21" width="26" height="8" rx="4" fill="#fff" opacity=".85"/><circle cx="45" cy="25" r="4" fill="#fff"/><rect x="13" y="35" width="38" height="8" rx="4" fill="#fff"/><path d="M27 49h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
       </div>
       <div class="bt-txt"><b>NBCU Billing</b><span>Duration Reconciler</span></div>
     </div>
@@ -78,12 +79,25 @@
             <svg class="dic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
             <b>media.csv</b>
             <span class="dsub" id="dzMediaSub">drop or click</span>
+            <ol class="steps">
+              <li>Open the NBCU UI</li>
+              <li>Go to <b>Media Library</b></li>
+              <li>Click the <b>Export</b> icon</li>
+              <li>Choose <b>“Complete CSV”</b></li>
+              <li>Upload the exported file here</li>
+            </ol>
             <input type="file" id="fileMedia" accept=".csv,text/csv" hidden>
           </div>
           <div class="drop" id="dzEvents" tabindex="0" role="button" aria-label="Load past events csv">
             <svg class="dic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <b>Past Events.csv</b>
             <span class="dsub" id="dzEventsSub">drop or click</span>
+            <ol class="steps">
+              <li>Open <b>Fast TDA</b></li>
+              <li>Go to <b>Past Events</b>, pick the year (e.g. 2026)</li>
+              <li>Download the page as CSV</li>
+              <li>Upload the CSV here</li>
+            </ol>
             <input type="file" id="fileEvents" accept=".csv,text/csv" hidden>
           </div>
         </div>
