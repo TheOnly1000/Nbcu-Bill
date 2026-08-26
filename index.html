@@ -13,7 +13,7 @@
   <header class="topbar">
     <div class="tb-brand">
       <div class="brandmark">
-        <svg viewBox="0 0 64 64" width="20" height="20"><rect x="13" y="21" width="26" height="8" rx="4" fill="#fff" opacity=".85"/><circle cx="45" cy="25" r="4" fill="#fff"/><rect x="13" y="35" width="38" height="8" rx="4" fill="#fff"/><path d="M27 49h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+        <svg viewBox="0 0 64 64" width="19" height="19"><rect x="14" y="17" width="20" height="7" rx="3.5" fill="#fff" opacity=".62"/><rect x="14" y="28.5" width="33" height="7" rx="3.5" fill="#fff"/><rect x="14" y="40" width="26" height="7" rx="3.5" fill="#fff" opacity=".78"/><circle cx="51.5" cy="32" r="5.2" fill="#fff"/><circle cx="51.5" cy="32" r="2.1" fill="#0b52c9"/></svg>
       </div>
       <div class="bt-txt"><b>NBCU Billing</b><span>Duration Reconciler</span></div>
     </div>
@@ -175,6 +175,22 @@
         <tbody id="extraBody"></tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<div class="upl-backdrop" id="uplOverlay" hidden>
+  <div class="upl-card">
+    <div class="ring-wrap">
+      <svg width="76" height="76" viewBox="0 0 64 64">
+        <circle class="ring-bg" cx="32" cy="32" r="26"/>
+        <circle class="ring-fg" id="uplRingFg" cx="32" cy="32" r="26"/>
+      </svg>
+      <b class="ring-pct" id="uplPct">0%</b>
+    </div>
+    <div class="upl-name" id="uplName"></div>
+    <div class="upl-size" id="uplSize"></div>
+    <div class="upl-stage" id="uplStage">Reading file…</div>
+    <div class="pwrap slim"><div class="pbar" id="uplBar"></div></div>
   </div>
 </div>
 

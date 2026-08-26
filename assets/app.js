@@ -7,7 +7,39 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let mediaData = null, eventsData = null, lastRun = null, lastExtras = [];
 let skipFlag = false, lineId = 0, toastTimer = null, speedMode = 'normal';
+let uplBusy = false;
 const logBuf = [];
+const RING_C = 2 * Math.PI * 26;
+
+function fmtBytes(n) {
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+  return n + ' B';
+}
+
+function showOverlay(name, total) {
+  $('uplName').textContent = name;
+  $('uplSize').textContent = fmtBytes(total);
+  $('uplStage').textContent = 'Reading file…';
+  $('uplPct').textContent = '0%';
+  $('uplRingFg').style.strokeDashoffset = RING_C;
+  $('uplBar').style.width = '0%';
+  $('uplOverlay').hidden = false;
+  uplBusy = true;
+}
+
+function setProgress(frac, stage) {
+  const p = Math.max(0, Math.min(1, frac));
+  $('uplRingFg').style.strokeDashoffset = RING_C * (1 - p);
+  $('uplPct').textContent = Math.round(p * 100) + '%';
+  $('uplBar').style.width = (p * 100).toFixed(1) + '%';
+  if (stage) $('uplStage').textContent = stage;
+}
+
+function hideOverlay() {
+  uplBusy = false;
+  $('uplOverlay').hidden = true;
+}
 
 (function initTheme() {
   const saved = localStorage.getItem('nbcbilling-theme');
@@ -73,31 +105,43 @@ wireDrop('dzMedia', 'fileMedia', 'dzMediaSub', 'media');
 wireDrop('dzEvents', 'fileEvents', 'dzEventsSub', 'events');
 
 function handleFile(kind, file, zoneId, subId) {
+  if (uplBusy) { toast('Still processing the previous file…'); return; }
   if (!/\.csv$/i.test(file.name)) { toast('Not a CSV file — ' + file.name); return; }
+  showOverlay(file.name, file.size);
   const reader = new FileReader();
-  reader.onerror = () => toast('Could not read ' + file.name);
+  reader.onerror = () => { hideOverlay(); toast('Could not read ' + file.name); };
+  reader.onprogress = e => {
+    if (e.lengthComputable) setProgress((e.loaded / e.total) * 0.9);
+  };
   reader.onload = () => {
-    try {
-      const rows = parseCSV(String(reader.result));
-      if (!rows.length) throw new Error('File is empty.');
-      if (kind === 'media') {
-        mediaData = buildMediaMap(rows);
-        $(zoneId).classList.add('loaded');
-        $(subId).textContent = mediaData.map.size.toLocaleString() + ' assets';
-        $('sfMediaN') && 0;
-      } else {
-        const parsed = buildEvents(rows);
-        if (!parsed.events.length && !rows.slice(1).some(r => /rec\.?\s*date/i.test(String(r[0])))) {
-          throw new Error('No REC. DATE rows found in this file.');
+    setProgress(0.94, 'Parsing rows…');
+    setTimeout(() => {
+      try {
+        const rows = parseCSV(String(reader.result));
+        if (!rows.length) throw new Error('File is empty.');
+        if (kind === 'media') {
+          mediaData = buildMediaMap(rows);
+          $(zoneId).classList.add('loaded');
+          $(subId).textContent = mediaData.map.size.toLocaleString() + ' assets';
+        } else {
+          const parsed = buildEvents(rows);
+          if (!parsed.events.length && !rows.slice(1).some(r => /rec\.?\s*date/i.test(String(r[0])))) {
+            throw new Error('No REC. DATE rows found in this file.');
+          }
+          eventsData = parsed;
+          const okN = parsed.events.filter(e => e.status === 'ok').length;
+          $(zoneId).classList.add('loaded');
+          $(subId).textContent = okN.toLocaleString() + ' events';
         }
-        eventsData = parsed;
-        const okN = parsed.events.filter(e => e.status === 'ok').length;
-        $(zoneId).classList.add('loaded');
-        $(subId).textContent = okN.toLocaleString() + ' events';
+        setProgress(1, 'Done');
+        resetReport();
+        refreshAll(false);
+      } catch (err) {
+        toast(err.message || 'Failed to parse file');
+      } finally {
+        setTimeout(hideOverlay, 260);
       }
-      resetReport();
-      refreshAll(false);
-    } catch (err) { toast(err.message || 'Failed to parse file'); }
+    }, 40);
   };
   reader.readAsText(file);
 }
