@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBCU Billing · Duration Reconciler</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="tb-brand">
+      <div class="brandmark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="bt-txt"><b>NBCU Billing</b><span>Duration Reconciler</span></div>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <select id="selMonth" aria-label="Month"></select>
+    <select id="selYear" aria-label="Year"></select>
+    <select id="selFps" aria-label="Timecode FPS">
+      <option value="29.97" selected>29.97 fps</option>
+      <option value="30">30 fps</option>
+      <option value="25">25 fps</option>
+      <option value="24">24 fps</option>
+      <option value="23.976">23.976 fps</option>
+    </select>
+
+    <div class="speed" role="group" aria-label="Animation speed">
+      <button data-s="slow">0.5×</button>
+      <button data-s="normal" class="on">1×</button>
+      <button data-s="turbo">Turbo</button>
+    </div>
+
+    <button class="btn primary" id="btnCalc" disabled>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Reconcile
+    </button>
+    <span class="stale" id="staleNote">settings changed · re-run</span>
+
+    <div class="runmeta" id="runMeta" hidden>
+      <div class="rm-block"><span>Total taken</span><b id="rmTotal">00:00:00</b></div>
+      <div class="rm-sep"></div>
+      <div class="rm-block"><span>Billed</span><b id="rmBilled">0</b></div>
+      <div class="rm-sep"></div>
+      <div class="rm-block bad"><span>Skipped</span><b id="rmSkipped">0</b></div>
+    </div>
+
+    <div class="tb-actions">
+      <button class="tbtn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <svg id="thIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg>
+      </button>
+      <button class="btn ghost sq" id="btnCopy" title="Copy report to clipboard" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy
+      </button>
+      <button class="btn ghost" id="btnCsv" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        CSV
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <section class="col left">
+
+      <div class="panel" id="panelSources">
+        <div class="phead">
+          <h2>Sources</h2>
+          <span class="pill" id="srcPill">0 / 2</span>
+        </div>
+        <div class="src-grid">
+          <div class="drop" id="dzMedia" tabindex="0" role="button" aria-label="Load media csv">
+            <svg class="dic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <b>media.csv</b>
+            <span class="dsub" id="dzMediaSub">drop or click</span>
+            <input type="file" id="fileMedia" accept=".csv,text/csv" hidden>
+          </div>
+          <div class="drop" id="dzEvents" tabindex="0" role="button" aria-label="Load past events csv">
+            <svg class="dic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <b>Past Events.csv</b>
+            <span class="dsub" id="dzEventsSub">drop or click</span>
+            <input type="file" id="fileEvents" accept=".csv,text/csv" hidden>
+          </div>
+        </div>
+        <div class="covbox" id="covBox" hidden>
+          <p class="diag-line" id="diagLine"></p>
+          <div class="chiprow" id="diagChips"></div>
+        </div>
+      </div>
+
+      <div class="panel grow" id="panelFeed">
+        <div class="phead">
+          <h2>Live Feed</h2>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="pwrap"><div class="pbar" id="pbar"></div></div>
+        <div class="log" id="log"><div class="ghostline">awaiting run</div></div>
+        <div class="feed-foot">
+          <span class="live-dot" id="liveDot" hidden><i></i><span id="liveLabel">RECONCILING…</span></span>
+          <button class="mini" id="btnSkip" hidden>Skip animation</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="col right">
+
+      <div class="panel grow" id="panelReport">
+        <div class="phead">
+          <h2>Report <span class="subh" id="repPeriod"></span></h2>
+          <div class="phead-r">
+            <button class="mini acc" id="btnExtra" hidden>Extra S3 · 0</button>
+            <span class="pill" id="kpiPill">no run yet</span>
+          </div>
+        </div>
+          <div class="kpi-row">
+            <div class="kpi"><span>Billed lines</span><b id="kBilled">—</b></div>
+            <div class="kpi good"><span>Above schedule</span><b id="kAbove">—</b></div>
+            <div class="kpi"><span>At schedule</span><b id="kAt">—</b></div>
+            <div class="kpi bad"><span>Skipped · no S3</span><b id="kNoS3">—</b></div>
+            <div class="kpi warn"><span>Skipped · bad times</span><b id="kBadT">—</b></div>
+            <div class="kpi total"><span>Taken Σ</span><b id="kAsset">—</b></div>
+          </div>
+        <div class="tbl-wrap" id="tblWrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Asset ID</th><th>Asset Name</th>
+              <th class="num">Asset (S3)</th><th class="num">Scheduled</th><th class="num">Taken</th>
+              <th>Status</th><th>Reason / Match</th>
+            </tr></thead>
+            <tbody id="tbody">
+              <tr class="void"><td colspan="8">Run a reconciliation to populate the report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<div class="modal-backdrop" id="extraModal" hidden>
+  <div class="modal">
+    <div class="mhead">
+      <b>S3 assets not present in the schedule</b>
+      <span class="pill" id="extraCount">0</span>
+      <div class="mhead-actions">
+        <button class="mini" id="btnExtraCopy">Copy</button>
+        <button class="mini" id="btnExtraClose">Close</button>
+      </div>
+    </div>
+    <div class="mtbl-wrap">
+      <table>
+        <thead><tr><th>Asset ID</th><th>Name</th><th class="num">Duration</th></tr></thead>
+        <tbody id="extraBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="app-core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
